@@ -52,7 +52,7 @@ cross-checked against the playground's own JSON feed
 ## Known quirks (kept as scraped, flagged — never silently edited)
 
 - **Lot outlier:** `nl-1015` reports a 4,278,744-sqft lot (median lot is
-  7,622 sqft). Kept exactly as scraped; the analysis reports median lot,
+  7,622 sqft across sale + pending listings). Kept exactly as scraped; the analysis reports median lot,
   never mean lot.
 - **Thin ZIPs:** only ZIP 78704 has more than one active sale listing
   (n=3). Other ZIP rows in the area summary are single-listing reference

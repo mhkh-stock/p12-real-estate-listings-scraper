@@ -181,7 +181,7 @@ listings, shown for completeness, not as type rates.
 ## Data-quality notes
 
 - Lot-size outlier: {lot_outlier[0]} reports a {lot_outlier[1]:,}-sqft lot
-  (median lot {lot_median:,.0f} sqft) — kept exactly as scraped, flagged
+  (median lot {lot_median:,.0f} sqft across sale + pending listings) — kept exactly as scraped, flagged
   here, never silently edited. Median lot is reported instead of the mean.
 - Condos report no lot size (2 listings) — `lot_sqft` is NULL, not zero.
 - Rentals report no annual tax and no Nestly estimate — NULL, not zero.

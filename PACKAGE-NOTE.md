@@ -11,7 +11,7 @@ agent + detail-page enrichment: year built, lot, tax, estimate, features,
 schools), a SQLite database, an area price analysis (median price and
 $/sqft by ZIP and by property type), and an Excel dashboard whose KPIs
 are live formulas — change a price and the whole dashboard re-runs.
-Delivered on this sample: 16 listings, 12 ZIPs, 45 data-quality checks.
+Delivered on this sample: 16 listings, 12 ZIPs, 46 data-quality checks.
 
 ## Tiers
 

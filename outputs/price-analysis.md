@@ -77,7 +77,7 @@ listings, shown for completeness, not as type rates.
 ## Data-quality notes
 
 - Lot-size outlier: nl-1015 reports a 4,278,744-sqft lot
-  (median lot 7,622 sqft) — kept exactly as scraped, flagged
+  (median lot 7,622 sqft across sale + pending listings) — kept exactly as scraped, flagged
   here, never silently edited. Median lot is reported instead of the mean.
 - Condos report no lot size (2 listings) — `lot_sqft` is NULL, not zero.
 - Rentals report no annual tax and no Nestly estimate — NULL, not zero.

@@ -36,14 +36,14 @@ one-page answer (workbook) in one re-runnable pipeline.
 | `outputs/price-analysis.md` | Findings report: 3 findings with "so what", by-ZIP and by-type tables, data-quality notes |
 | `outputs/area_price_summary.csv` | Sale listings by ZIP (10 ZIPs) |
 | `outputs/type_price_summary.csv` | Sale listings by property type (5 types) |
-| `data/raw/listings_SAMPLE.csv` | 16 scraped listings, 26 columns (search-card fields + detail-page enrichment) |
+| `data/raw/listings_SAMPLE.csv` | 16 scraped listings, 28 columns (search-card fields + detail-page enrichment) |
 | `data/raw/listings.json` | Same rows + scrape metadata and feed cross-check |
 | `data/README.md` | Data dictionary + known quirks |
 | `src/scrape_nestly.py` | The scraper: search page + 16 detail pages, polite 0.5 s delay, named User-Agent |
 | `src/build_sqlite.py` | Loads the CSV into `data/processed/listings.db` (star-lite schema, `sql/schema.sql`) |
 | `src/analyze.py` | Area price analysis → the report + the two summary CSVs |
 | `src/build_workbook.py` | Builds the workbook: 4 sheets, live formulas, native chart |
-| `src/checks.py` | Data-quality checks as code — 45 checks, all passing |
+| `src/checks.py` | Data-quality checks as code — 46 checks, all passing |
 | `requirements.txt` | Pinned: `requests==2.31.0`, `beautifulsoup4==4.15.0`, `openpyxl==3.1.2` (Python 3.12) |
 
 ## How it fits together
@@ -60,7 +60,7 @@ scrapifydatalabs.com/playground/nestly/ ──▶ src/scrape_nestly.py ──▶
                                               │
                                               ▼
                                    src/build_workbook.py ──▶ outputs/real_estate_price_analysis_SAMPLE.xlsx
-                                              ▲ src/checks.py verifies all of it (45 checks)
+                                              ▲ src/checks.py verifies all of it (46 checks)
 ```
 
 ## 3 key findings (from this snapshot)
@@ -97,9 +97,9 @@ scrapifydatalabs.com/playground/nestly/ ──▶ src/scrape_nestly.py ──▶
 | ZIPs covered | 12 (only 78704 has n>1 — see the thin-ZIP note in the report) |
 | Property types | Single Family 7 · Condo 2 · Townhouse 1 · Multi Family 1 · Manufactured 1 (for sale) |
 | Rentals | $2,450/mo and $3,200/mo (kept out of sale-price stats) |
-| Checks | 45 passing (`python3 src/checks.py`) |
+| Checks | 46 passing (`python3 src/checks.py`) |
 
-Verification: `python3 src/checks.py` (45 checks pass — scrape
+Verification: `python3 src/checks.py` (46 checks pass — scrape
 completeness, field sanity, HOA card-vs-detail agreement, every
 headline number recomputed from the CSV, SQLite reconciliation, and
 workbook structure/formula assertions) **and** the workbook was opened
@@ -126,14 +126,14 @@ form identically.)
   is the playground's demo figure; the −1.93% gap is a finding about
   this snapshot, not a pricing rule.
 - **One lot-size outlier is kept as scraped** (nl-1015, 4,278,744 sqft
-  vs a 7,622-sqft median lot) — flagged in the report and the data
+  vs a 7,622-sqft median lot across sale + pending listings) — flagged in the report and the data
   dictionary, never silently edited.
 - **Open it in Excel or Google Sheets to see the numbers.** The
   workbook carries live formulas (openpyxl writes formulas, not cached
   values), so they calculate when the file is opened — a raw file reader
   that does not calculate formulas will show blanks instead of KPI values.
 
-## How to run it (under 5 steps)
+## How to run it (7 steps)
 
 First time only: `pip install -r requirements.txt`.
 
@@ -141,7 +141,7 @@ First time only: `pip install -r requirements.txt`.
 2. `python3 src/build_sqlite.py` — rebuilds `data/processed/listings.db`.
 3. `python3 src/analyze.py` — regenerates the report + summary CSVs.
 4. `python3 src/build_workbook.py` — rebuilds the workbook.
-5. `python3 src/checks.py` — 45 checks, all must pass.
+5. `python3 src/checks.py` — 46 checks, all must pass.
 6. Open `outputs/real_estate_price_analysis_SAMPLE.xlsx` — that is the deliverable.
 7. To reuse it for a real client: point `src/scrape_nestly.py` at the
    client's market listings (same card/detail shape) and re-run steps

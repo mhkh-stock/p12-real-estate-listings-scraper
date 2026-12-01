@@ -21,6 +21,16 @@ XLSX = ROOT / "outputs" / "real_estate_price_analysis_SAMPLE.xlsx"
 
 passed = failed = 0
 
+# Exact CSV header, in order — the README's column count is checked
+# against this (a dropped/added column must fail loudly, not silently
+# drift the docs).
+EXPECTED_COLUMNS = ["home_id", "status", "price_usd", "beds", "baths", "sqft",
+                    "property_type", "address", "city", "zip", "lat", "lng",
+                    "days_on_market", "hoa_monthly_usd", "broker", "agent",
+                    "description", "features", "schools", "year_built",
+                    "lot_sqft", "parking", "annual_tax_usd", "zestimate_usd",
+                    "hoa_detail_usd", "detail_url", "scrape_date", "source"]
+
 
 def check(name, cond, detail=""):
     global passed, failed
@@ -41,6 +51,9 @@ def main():
 
     print("== scrape completeness ==")
     check("16 listings scraped", len(rows) == 16, f"got {len(rows)}")
+    check("CSV has 28 columns (exact header, in order)",
+          list(rows[0].keys()) == EXPECTED_COLUMNS,
+          f"got {len(rows[0])} columns")
     check("scrape count matches playground JSON feed",
           meta["json_feed_count"] == len(rows) == 16,
           f"feed={meta['json_feed_count']}")
