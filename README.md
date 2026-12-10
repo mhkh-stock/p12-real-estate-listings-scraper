@@ -43,7 +43,7 @@ one-page answer (workbook) in one re-runnable pipeline.
 | `src/build_sqlite.py` | Loads the CSV into `data/processed/listings.db` (star-lite schema, `sql/schema.sql`) |
 | `src/analyze.py` | Area price analysis → the report + the two summary CSVs |
 | `src/build_workbook.py` | Builds the workbook: 4 sheets, live formulas, native chart |
-| `src/checks.py` | Data-quality checks as code — 46 checks, all passing |
+| `src/checks.py` | Data-quality checks as code — 47 checks, all passing |
 | `requirements.txt` | Pinned: `requests==2.31.0`, `beautifulsoup4==4.15.0`, `openpyxl==3.1.2` (Python 3.12) |
 
 ## How it fits together
@@ -60,7 +60,7 @@ scrapifydatalabs.com/playground/nestly/ ──▶ src/scrape_nestly.py ──▶
                                               │
                                               ▼
                                    src/build_workbook.py ──▶ outputs/real_estate_price_analysis_SAMPLE.xlsx
-                                              ▲ src/checks.py verifies all of it (46 checks)
+                                              ▲ src/checks.py verifies all of it (47 checks)
 ```
 
 ## 3 key findings (from this snapshot)
@@ -99,7 +99,7 @@ scrapifydatalabs.com/playground/nestly/ ──▶ src/scrape_nestly.py ──▶
 | Rentals | $2,450/mo and $3,200/mo (kept out of sale-price stats) |
 | Checks | 46 passing (`python3 src/checks.py`) |
 
-Verification: `python3 src/checks.py` (46 checks pass — scrape
+Verification: `python3 src/checks.py` (47 checks pass — scrape
 completeness, field sanity, HOA card-vs-detail agreement, every
 headline number recomputed from the CSV, SQLite reconciliation, and
 workbook structure/formula assertions) **and** the workbook was opened
@@ -141,7 +141,7 @@ First time only: `pip install -r requirements.txt`.
 2. `python3 src/build_sqlite.py` — rebuilds `data/processed/listings.db`.
 3. `python3 src/analyze.py` — regenerates the report + summary CSVs.
 4. `python3 src/build_workbook.py` — rebuilds the workbook.
-5. `python3 src/checks.py` — 46 checks, all must pass.
+5. `python3 src/checks.py` — 47 checks, all must pass.
 6. Open `outputs/real_estate_price_analysis_SAMPLE.xlsx` — that is the deliverable.
 7. To reuse it for a real client: point `src/scrape_nestly.py` at the
    client's market listings (same card/detail shape) and re-run steps

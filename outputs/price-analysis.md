@@ -33,24 +33,26 @@ playground's own JSON feed — full census, nothing missed.
    (Manufactured, $175,000); the priciest is
    18 Westlake Dr, Austin, TX 78746 at $446.06/sqft
    (Single Family, $2,150,000). *So what:* headline price
-   alone misranks value — the $2.15M Westlake home is also the most
-   expensive per sqft, while the $175k manufactured home is the cheapest
+   alone misranks value — the $2,150,000 Single Family home
+   at 18 Westlake Dr is also the most expensive per sqft, while the
+   $175,000 manufactured home is the cheapest
    per sqft by a wide margin, so a per-sqft sort answers a different
    question than a price sort.
 3. **Days on market splits the set in two.** Median is 13 days,
    but 18 Westlake Dr, Austin, TX 78746 has sat 55 days while
    128 Mueller Blvd, Austin, TX 78723 moved in 4 days. The two
-   longest-sitting homes are the $2,150,000 Westlake listing
+   longest-sitting homes are the $2,150,000 listing at
+   18 Westlake Dr
    (55 days) and the $895,000
    6-bedroom on 2201 E Cesar Chavez St
-   (40 days) — the #1 and #3 asking prices in the
+   (40 days) — the #1 and
+   #3 asking prices in the
    set. *So what:* time-on-market is a negotiation
    signal a buyer can read straight off this sheet — expensive homes wait.
 
 ## By ZIP (sale only — thin counts, read as reference points)
 
-Only ZIP 78704 has more than one active sale listing (n=3, median
-$589,000);
+Only ZIP 78704 has more than one active sale listing (n=3, median $589,000);
 every other ZIP is a single listing, so no ZIP median here is a market
 rate — the table is a per-listing reference, and the honest area story
 is the type table below. Full table: `area_price_summary.csv`.
@@ -66,7 +68,7 @@ is the type table below. Full table: `area_price_summary.csv`.
 | Townhouse | 1 | $512,000 | $297.67 | 4 |
 
 Single Family dominates the set (7 of 12 active sales) — the
-type medians for Townhouse, Multi Family and Manufactured are single
+type medians for Manufactured, Multi Family and Townhouse are single
 listings, shown for completeness, not as type rates.
 
 ## Pending + rentals (kept out of the sale stats)
@@ -79,7 +81,7 @@ listings, shown for completeness, not as type rates.
 - Lot-size outlier: nl-1015 reports a 4,278,744-sqft lot
   (median lot 7,622 sqft across sale + pending listings) — kept exactly as scraped, flagged
   here, never silently edited. Median lot is reported instead of the mean.
-- Condos report no lot size (2 listings) — `lot_sqft` is NULL, not zero.
+- Condos report no lot size (2 of 2 condos) — `lot_sqft` is NULL, not zero.
 - Rentals report no annual tax and no Nestly estimate — NULL, not zero.
 - HOA $0 means "no HOA" (the site prints "HOA None"); 7 of 16 listings
   carry a monthly HOA fee.

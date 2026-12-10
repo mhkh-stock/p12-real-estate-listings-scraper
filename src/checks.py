@@ -166,6 +166,21 @@ def main():
               f"found {len(formulas)}")
         check("Dashboard has a native chart", len(d._charts) == 1)
 
+    print("== report generator ==")
+    # analyze.py claims every name in the report is recomputed from the
+    # DB; a literal ZIP, dominant type or street name in its source
+    # would be wrong — or crash, as the hardcoded-ZIP lookup did —
+    # on any re-scrape or real client's market (proven Dec 2026: a
+    # variant set with no sale listing in the hardcoded ZIP crashed
+    # analyze.py with IndexError). The names below must only ever reach
+    # the report through the computed area_rows / type_rows / ranked / hoa_all.
+    analyze_src = (ROOT / "src" / "analyze.py").read_text(encoding="utf-8")
+    HARDCODED = ["78704", "Single Family", "Manufactured", "Westlake",
+                 "7 of 16", "(2 listings)", "All 16 scraped"]
+    check("analyze.py hardcodes no sample names / ZIPs / counts",
+          not any(h in analyze_src for h in HARDCODED),
+          f"found {[h for h in HARDCODED if h in analyze_src]}")
+
     print(f"\n{passed} passed, {failed} failed")
     return 1 if failed else 0
 

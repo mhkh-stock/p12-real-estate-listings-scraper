@@ -11,12 +11,14 @@ shown separately (priced, but under contract). Rentals ($/month) are never
 mixed into sale-price stats.
 """
 import csv
+import json
 import sqlite3
 import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "processed" / "listings.db"
+JSON = ROOT / "data" / "raw" / "listings.json"
 OUT = ROOT / "outputs"
 
 
@@ -102,13 +104,69 @@ def main():
     second_longest = sorted(sale, key=lambda r: r["days_on_market"])[-2]
     newest = min(sale, key=lambda r: r["days_on_market"])
 
+    # Names and ranks the report states — computed, never typed in, so
+    # the same script stays true on a re-scrape or a real client's
+    # market (a hardcoded ZIP, dominant type or street name would
+    # be wrong — or crash — on any other set of listings).
+    ranked = sorted(sale, key=lambda r: r["price_usd"], reverse=True)
+    rank_of = {r["home_id"]: i + 1 for i, r in enumerate(ranked)}
+    multi_zips = [a for a in area_rows if a["sale_listings"] > 1]
+    dominant = max(type_rows, key=lambda t: t["sale_listings"])
+    single_types = [t["property_type"] for t in type_rows
+                    if t["sale_listings"] == 1]
+    all_rows = sale + pending + rent
+    hoa_all = [r for r in all_rows if r["hoa_monthly_usd"]]
+    condos = [r for r in all_rows if r["property_type"] == "Condo"]
+    condo_no_lot = [r for r in condos if not r["lot_sqft"]]
+    feed_n = json.loads(JSON.read_text(encoding="utf-8"))["json_feed_count"]
+
+    # By-ZIP section: which ZIPs (if any) have more than one sale listing.
+    if len(multi_zips) == 1:
+        z = multi_zips[0]
+        zip_section = (
+            f"Only ZIP {z['zip']} has more than one active sale listing "
+            f"(n={z['sale_listings']}, median ${z['median_price_usd']:,.0f});\n"
+            "every other ZIP is a single listing, so no ZIP median here is a market\n"
+            "rate — the table is a per-listing reference, and the honest area story\n"
+            "is the type table below. Full table: `area_price_summary.csv`.")
+    elif len(multi_zips) > 1:
+        zip_list = ", ".join(
+            f"{a['zip']} (n={a['sale_listings']}, median ${a['median_price_usd']:,.0f})"
+            for a in multi_zips)
+        zip_section = (
+            f"These ZIPs have more than one active sale listing: {zip_list};\n"
+            "every other ZIP is a single listing, so no ZIP median here is a market\n"
+            "rate — the table is a per-listing reference, and the honest area story\n"
+            "is the type table below. Full table: `area_price_summary.csv`.")
+    else:
+        zip_section = (
+            "No ZIP has more than one active sale listing, so no ZIP median here is a market\n"
+            "rate — the table is a per-listing reference, and the honest area story\n"
+            "is the type table below. Full table: `area_price_summary.csv`.")
+
+    # By-type paragraph: the dominant type and the single-listing types.
+    if single_types:
+        if len(single_types) == 1:
+            single_txt = single_types[0]
+        else:
+            single_txt = ", ".join(single_types[:-1]) + " and " + single_types[-1]
+        type_section = (
+            f"{dominant['property_type']} dominates the set "
+            f"({dominant['sale_listings']} of {len(sale)} active sales) — the\n"
+            f"type medians for {single_txt} are single\n"
+            "listings, shown for completeness, not as type rates.")
+    else:
+        type_section = (
+            f"{dominant['property_type']} dominates the set "
+            f"({dominant['sale_listings']} of {len(sale)} active sales).")
+
     md = f"""# Real-Estate Price Analysis — Nestly (Austin, TX), 8 Nov 2026
 
 **Source:** live scrape of Scrapify Playground's Nestly home search
 (`scrapifydatalabs.com/playground/nestly/`, 8 Nov 2026) — a practice site
 built to be scraped, so these are the playground's own demo listings:
-SAMPLE data, not a live market feed. 16 listings scraped, 16 listed on the
-playground's own JSON feed — full census, nothing missed.
+SAMPLE data, not a live market feed. {total} listings scraped, {feed_n} listed on the
+playground's own JSON feed — {"full census, nothing missed" if total == feed_n else f"{total - feed_n} short of the feed count — the scrape missed listings"}.
 
 ## Headline (active for-sale listings only, n={len(sale)})
 
@@ -134,30 +192,29 @@ playground's own JSON feed — full census, nothing missed.
    and a seller pricing at the estimate is pricing above every comparable.
 2. **Price per sqft is the real spread, not price.** The cheapest home per
    sqft is {cheapest['address']} at ${cheapest['price_per_sqft_usd']:.2f}/sqft
-   (Manufactured, ${cheapest['price_usd']:,}); the priciest is
+   ({cheapest['property_type']}, ${cheapest['price_usd']:,}); the priciest is
    {priciest['address']} at ${priciest['price_per_sqft_usd']:.2f}/sqft
-   (Single Family, ${priciest['price_usd']:,}). *So what:* headline price
-   alone misranks value — the $2.15M Westlake home is also the most
-   expensive per sqft, while the $175k manufactured home is the cheapest
+   ({priciest['property_type']}, ${priciest['price_usd']:,}). *So what:* headline price
+   alone misranks value — the ${priciest['price_usd']:,} {priciest['property_type']} home
+   at {priciest['address'].split(',')[0]} is also the most expensive per sqft, while the
+   ${cheapest['price_usd']:,} {cheapest['property_type'].lower()} home is the cheapest
    per sqft by a wide margin, so a per-sqft sort answers a different
    question than a price sort.
 3. **Days on market splits the set in two.** Median is {median(dom):.0f} days,
    but {longest['address']} has sat {longest['days_on_market']} days while
    {newest['address']} moved in {newest['days_on_market']} days. The two
-   longest-sitting homes are the ${longest['price_usd']:,} Westlake listing
+   longest-sitting homes are the ${longest['price_usd']:,} listing at
+   {longest['address'].split(',')[0]}
    ({longest['days_on_market']} days) and the ${second_longest['price_usd']:,}
    {second_longest['beds']}-bedroom on {second_longest['address'].split(',')[0]}
-   ({second_longest['days_on_market']} days) — the #1 and #3 asking prices in the
+   ({second_longest['days_on_market']} days) — the #{rank_of[longest['home_id']]} and
+   #{rank_of[second_longest['home_id']]} asking prices in the
    set. *So what:* time-on-market is a negotiation
    signal a buyer can read straight off this sheet — expensive homes wait.
 
 ## By ZIP (sale only — thin counts, read as reference points)
 
-Only ZIP 78704 has more than one active sale listing (n=3, median
-${[a for a in area_rows if a['zip'] == '78704'][0]['median_price_usd']:,.0f});
-every other ZIP is a single listing, so no ZIP median here is a market
-rate — the table is a per-listing reference, and the honest area story
-is the type table below. Full table: `area_price_summary.csv`.
+{zip_section}
 
 ## By property type (sale only)
 
@@ -169,9 +226,7 @@ is the type table below. Full table: `area_price_summary.csv`.
                f"${t['median_price_usd']:,.0f} | ${t['median_price_per_sqft_usd']:,.2f} | "
                f"{t['avg_days_on_market']} |\n")
     md += f"""
-Single Family dominates the set ({[t for t in type_rows if t['property_type'] == 'Single Family'][0]['sale_listings']} of {len(sale)} active sales) — the
-type medians for Townhouse, Multi Family and Manufactured are single
-listings, shown for completeness, not as type rates.
+{type_section}
 
 ## Pending + rentals (kept out of the sale stats)
 
@@ -183,11 +238,11 @@ listings, shown for completeness, not as type rates.
 - Lot-size outlier: {lot_outlier[0]} reports a {lot_outlier[1]:,}-sqft lot
   (median lot {lot_median:,.0f} sqft across sale + pending listings) — kept exactly as scraped, flagged
   here, never silently edited. Median lot is reported instead of the mean.
-- Condos report no lot size (2 listings) — `lot_sqft` is NULL, not zero.
+- Condos report no lot size ({len(condo_no_lot)} of {len(condos)} condos) — `lot_sqft` is NULL, not zero.
 - Rentals report no annual tax and no Nestly estimate — NULL, not zero.
-- HOA $0 means "no HOA" (the site prints "HOA None"); 7 of 16 listings
+- HOA $0 means "no HOA" (the site prints "HOA None"); {len(hoa_all)} of {total} listings
   carry a monthly HOA fee.
-- All 16 scraped listings match the playground's own JSON feed count (16).
+- All {total} scraped listings match the playground's own JSON feed count ({feed_n}).
 
 ## How to re-run it
 
