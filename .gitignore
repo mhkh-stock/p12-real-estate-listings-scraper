@@ -3,3 +3,8 @@ data/processed/
 data/raw/html/
 __pycache__/
 *.pyc
+
+# Local databases — rebuilt by the scripts, never committed
+*.db
+*.sqlite
+*.sqlite3

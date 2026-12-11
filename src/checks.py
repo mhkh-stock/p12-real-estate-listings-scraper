@@ -181,6 +181,17 @@ def main():
           not any(h in analyze_src for h in HARDCODED),
           f"found {[h for h in HARDCODED if h in analyze_src]}")
 
+    print("== docs ==")
+    # The README and PACKAGE-NOTE state the check count in words; it
+    # drifted once (46 stated after the 47th check landed), so pin it:
+    # this check is itself the 48th, and the docs must say 48.
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    note = (ROOT / "PACKAGE-NOTE.md").read_text(encoding="utf-8")
+    check("README + PACKAGE-NOTE state the real check count (48)",
+          "48 checks" in readme and "48 passing" in readme
+          and "48 data-quality checks" in note
+          and "46 passing" not in readme and "47 checks" not in readme)
+
     print(f"\n{passed} passed, {failed} failed")
     return 1 if failed else 0
 
